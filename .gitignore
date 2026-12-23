@@ -31,6 +31,7 @@ MANIFEST
 AgentForge_README.md
 test.py
 *.png
+.data/
 
 # PyInstaller
 #   Usually these files are written by a python script from a template
@@ -222,3 +223,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Data
+artifacts/
+docs/*
+!docs/audit/
+docs/audit/*
+!docs/audit/m0-implementation-report.md
+!docs/audit/m0-verification-receipt.md
+evaluation/
+scripts/
+
+test.html
+tests/*.py
+!tests/test_investigation.py
+scratch/
+
+.agents

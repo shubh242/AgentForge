@@ -1,11 +1,13 @@
+"""AgentForge's live operational-tool facade."""
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ValidationError
 
-from .tools.postgres_tool import PostgresQueryTool
-from .tools.github_tool import GithubTool
-from .tools.rag_tool import RAGTool
+from .tools.triage_tools import TriageTools
+
+
+from .registry import REGISTRY
 
 router = APIRouter()
 
@@ -21,65 +23,23 @@ class ToolCall(BaseModel):
     args: dict[str, Any]
 
 
+def get_tool_provider() -> TriageTools:
+    return TriageTools()
+
+
 @router.get("/tools")
 async def list_tools() -> list[ToolMetadata]:
-    return [
-        ToolMetadata(
-            name="postgres_query",
-            description="Run a read-only SQL query against Postgres.",
-            input_schema={"query": "string"},
-        ),
-        ToolMetadata(
-            name="list_open_prs",
-            description="Fetches all the open PRs from a specific Github repository.",
-            input_schema={"owner_name": "string", "repo_name": "string"},
-        ),
-        ToolMetadata(
-            name="get_file_contents",
-            description="Retrieves the file content of the requested path in the Github repository",
-            input_schema={"owner_name": "string", "repo_name": "string", "file_path": "string"},
-        ),
-        ToolMetadata(
-            name="rag_search",
-            description="Search the local documentation vector database for context",
-            input_schema={"query": "string"},
-        )
-    ]
+    return [ToolMetadata(name=d.identifier, description=d.description, input_schema=d.input_schema.model_json_schema())
+            for d in REGISTRY.entries.values()]
 
 
 @router.post("/call")
 async def call_tool(request: ToolCall) -> Any:
-    if request.tool == "postgres_query":
-        try:
-            return await PostgresQueryTool().run(request.args)
-        except ValidationError as e:
-            raise HTTPException(
-                status_code=422,
-                detail=f"Query validation failed: {e.errors()[0]['msg']}",
-            )
-    elif request.tool == "list_open_prs":
-        try:
-            return await GithubTool().list_open_prs(request.args)
-        except ValidationError as e:
-            raise HTTPException(
-                status_code=422,
-                detail=f"Query validation failed: {e.errors()[0]['msg']}",
-            )
-    elif request.tool == "get_file_contents":
-        try:
-            return await GithubTool().get_file_contents(request.args)
-        except ValidationError as e:
-            raise HTTPException(
-                status_code=422,
-                detail=f"Query validation failed: {e.errors()[0]['msg']}",
-            )
-    elif request.tool == "rag_search":
-        try:
-            return await RAGTool().rag_search(request.args)
-        except ValidationError as e:
-            raise HTTPException(
-                status_code=422,
-                detail=f"Query validation failed: {e.errors()[0]['msg']}",
-            )
-
-    raise HTTPException(status_code=404, detail=f"Unknown tool: {request.tool}")
+    if request.tool not in REGISTRY.entries:
+        raise HTTPException(status_code=404, detail="Unknown tool")
+    try:
+        return await REGISTRY.execute(get_tool_provider(), request.tool, request.args, REGISTRY.entries)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except RuntimeError as error:
+        raise HTTPException(status_code=502, detail="Upstream retrieval failed") from error

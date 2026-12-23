@@ -1,0 +1,68 @@
+[
+  {
+    "config": {
+      "application_id": "payments",
+      "name": "Payments API",
+      "environment": "fixture",
+      "services": {
+        "payments": {
+          "mcp_url": "https://fixture.invalid/mcp"
+        }
+      },
+      "capabilities": [
+        "search_logs"
+      ]
+    },
+    "symptom": "Payment failures after timeout configuration change",
+    "logs": [
+      {
+        "id": 1,
+        "message": "Payment failures after timeout configuration change"
+      }
+    ]
+  },
+  {
+    "config": {
+      "application_id": "webhooks",
+      "name": "Webhook worker",
+      "environment": "fixture",
+      "services": {
+        "webhooks": {
+          "mcp_url": "https://fixture.invalid/mcp"
+        }
+      },
+      "capabilities": [
+        "search_logs"
+      ]
+    },
+    "symptom": "Webhook retry backlog rising",
+    "logs": [
+      {
+        "id": 2,
+        "message": "Webhook retry backlog rising"
+      }
+    ]
+  },
+  {
+    "config": {
+      "application_id": "assistant",
+      "name": "AI agent",
+      "environment": "fixture",
+      "services": {
+        "assistant": {
+          "mcp_url": "https://fixture.invalid/mcp"
+        }
+      },
+      "capabilities": [
+        "search_logs"
+      ]
+    },
+    "symptom": "Agent tool executions failing",
+    "logs": [
+      {
+        "id": 3,
+        "message": "Agent tool executions failing"
+      }
+    ]
+  }
+]
