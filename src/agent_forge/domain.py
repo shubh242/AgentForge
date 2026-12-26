@@ -26,6 +26,16 @@ class ApplicationConfig(Contract):
 class ExecutionBudget(Contract):
     max_turns: int = Field(6, ge=1, le=12)
     max_calls: int = Field(12, ge=1, le=48)
+    deadline_seconds: float = Field(60, gt=0, le=600)
+    model_timeout_seconds: float = Field(20, gt=0, le=120)
+    tool_timeout_seconds: float = Field(10, gt=0, le=60)
+    max_retries: int = Field(2, ge=0, le=5)
+    retry_backoff_seconds: float = Field(0.25, ge=0, le=10)
+    max_provider_input_characters: int = Field(48_000, ge=1_024, le=200_000)
+    max_provider_output_characters: int = Field(24_000, ge=1_024, le=100_000)
+    max_evidence_payload_characters: int = Field(12_000, ge=256, le=100_000)
+    max_total_evidence_characters: int = Field(48_000, ge=1_024, le=500_000)
+    max_total_tokens: int = Field(32_000, ge=128, le=1_000_000)
 
 
 class InvestigationRequest(Contract):
@@ -55,14 +65,24 @@ class Evidence(Contract):
     event_timestamp: datetime | None = None
     retrieved_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     payload: dict[str, Any]
-    retrieval_status: Literal["success"] = "success"
+    retrieval_status: Literal["success", "truncated", "redacted", "partial"] = "success"
+    truncated: bool = False
+    redacted_fields: list[str] = Field(default_factory=list)
 
 
 class ToolExecutionResult(Contract):
     capability: str
-    status: Literal["success", "error"]
+    status: Literal["success", "error", "timeout", "cancelled"]
     evidence: list[Evidence] = Field(default_factory=list)
     error: str | None = None
+    failure_kind: Literal["tool_failure", "tool_timeout", "cancelled", "invalid_output"] | None = None
+    attempts: int = Field(1, ge=1)
+
+
+TerminalReason = Literal[
+    "complete", "insufficient_evidence", "timeout", "cancelled", "budget_exhausted",
+    "provider_failure", "tool_failure", "invalid_output",
+]
 
 
 class Fact(Contract):
@@ -82,7 +102,11 @@ class InvestigationReport(Contract):
     hypotheses: list[Hypothesis]
     unknowns: list[str]
     recommended_steps: list[str]
-    status: Literal["complete", "partial", "insufficient_evidence"]
+    status: Literal[
+        "complete", "partial", "insufficient_evidence", "timeout", "cancelled",
+        "budget_exhausted", "provider_failure", "tool_failure", "invalid_output",
+    ]
+    termination_reason: TerminalReason = "complete"
 
     def check(self, ctx: InvestigationContext, evidence: list[Evidence]) -> None:
         owned = {e.evidence_id for e in evidence if

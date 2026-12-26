@@ -231,12 +231,14 @@ docs/*
 docs/audit/*
 !docs/audit/m0-implementation-report.md
 !docs/audit/m0-verification-receipt.md
+!docs/audit/m1-implementation-report.md
+!docs/audit/m1-verification-receipt.md
+!docs/audit/m1-agent-execution-summary.md
+!docs/audit/m1-independent-review.md
 evaluation/
 scripts/
 
 test.html
-tests/*.py
-!tests/test_investigation.py
 scratch/
 
 .agents
