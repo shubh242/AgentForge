@@ -38,9 +38,9 @@ All model/provider and adapter behavior was exercised with deterministic offline
 | 19 | Truncation/redaction status and provenance ownership | PASS | Whole payload cap, explicit partial/redacted status, source reference, ownership and citation tests. | Semantic entailment is not verified by citation checks. |
 | 20 | Slack/MCP compatibility and no live calls | PASS | Existing app tests pass; all new execution tests are offline. | No live service verification. |
 | 21 | Source/tests/fixtures trackable | PASS | `git check-ignore` check; `examples/m0-scenarios.json` and M1 test collected. | Docs remain subject to repository ignore exception. |
-| 22 | Independent review | BLOCKED | Initial review found H1/H2/M1; fixes and regressions are present. Follow-up reviewer spawn returned `agent thread limit reached`. | Corrections lack independent confirmation. |
-| 23 | Committed snapshot and remote publication | BLOCKED | No commit/push/tag was attempted. | Blocked by mandatory follow-up review gate. |
+| 22 | Independent review | PASS | Follow-up review appended an APPROVED decision after verifying current source/test SHA-256 digests. | Review applies to the digested working-tree content. |
+| 23 | Committed snapshot | PASS | Implementation commit `f3a3f6ef2f40b746adde5f399e9bbd377765bd19` passed isolated 59-test, compilation, collection, and diff-check verification. | Final publication integration is pending. |
 
 ## Git and release state
 
-Current branch remains the existing `main` working tree. M1 files are uncommitted. No milestone branch, commit, remote push, main integration, or tag was created because follow-up independent review is blocked. Existing unrelated/pre-existing changes were not staged or reverted. The deleted historical evaluation report was reviewed but left untouched and excluded from M1 staging.
+Implementation commit `f3a3f6ef2f40b746adde5f399e9bbd377765bd19` is on `milestone/m1-reliable-execution`. Its isolated snapshot reproduced the full offline suite. Final docs-only receipt update, branch push, main integration, annotated tag, and remote verification are being completed. Existing unrelated/pre-existing changes were not staged or reverted. The deleted historical evaluation report, untracked architecture file, and skills lock were excluded.
