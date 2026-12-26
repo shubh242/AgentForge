@@ -43,4 +43,13 @@ All model/provider and adapter behavior was exercised with deterministic offline
 
 ## Git and release state
 
-Implementation commit `f3a3f6ef2f40b746adde5f399e9bbd377765bd19` is on `milestone/m1-reliable-execution`. Its isolated snapshot reproduced the full offline suite. Final docs-only receipt update, branch push, main integration, annotated tag, and remote verification are being completed. Existing unrelated/pre-existing changes were not staged or reverted. The deleted historical evaluation report, untracked architecture file, and skills lock were excluded.
+Implementation commit `f3a3f6ef2f40b746adde5f399e9bbd377765bd19` is on `milestone/m1-reliable-execution`. Its isolated snapshot reproduced the full offline suite. Branch push, main fast-forward, annotated tag push, and remote reference verification completed for the M1 checkpoint. Existing unrelated/pre-existing changes were not staged or reverted. The deleted historical evaluation report, untracked architecture file, and skills lock were excluded.
+
+## Final publication record
+
+- Implementation commit: `f3a3f6ef2f40b746adde5f399e9bbd377765bd19`.
+- M1 review/report checkpoint: `3a1f3a04197c9ba6e73f14ef4b86494926c6474e`.
+- At publication verification, `origin/milestone/m1-reliable-execution` and `origin/main` both resolved to `3a1f3a04197c9ba6e73f14ef4b86494926c6474e`.
+- Annotated tag `m1-reliable-execution` was pushed. Remote tag object `5d50be8f4e2963e6287197b27130db17106a0f2c` peels to `3a1f3a04197c9ba6e73f14ef4b86494926c6474e`.
+- This final receipt record is a docs-only follow-up commit; the milestone tag remains anchored to the independently reviewed and isolated-verified M1 checkpoint above.
+- Unrelated working-tree deletion `artifacts/eval_report.md`, `architecture/`, and `skills-lock.json` were excluded from the milestone commits.
